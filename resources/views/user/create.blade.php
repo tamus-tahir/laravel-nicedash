@@ -28,10 +28,10 @@
 
                 <!-- Email -->
                 <div class="col-md-6">
-                    <label value="{{ old('email') }}" for="inputEmail" class="form-label">Email <span
-                            class="text-danger">*</span></label>
-                    <input type="email" class="form-control @error('email') is-invalid @enderror" id="inputEmail"
-                        name="email" placeholder="nama@nicedash.io" required data-parsley-type="email"
+                    <label for="inputEmail" class="form-label">Email <span class="text-danger">*</span></label>
+                    <input value="{{ old('email') }}" type="email"
+                        class="form-control @error('email') is-invalid @enderror" id="inputEmail" name="email"
+                        placeholder="nama@nicedash.io" required data-parsley-type="email"
                         data-parsley-required-message="Email wajib diisi."
                         data-parsley-type-message="Format email tidak valid." />
                     @error('email')
@@ -40,7 +40,7 @@
                 </div>
 
                 <!-- Kata Sandi -->
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label for="inputPassword" class="form-label">
                         Kata Sandi <span class="text-danger" id="passwordRequiredMark">*</span>
                     </label>
@@ -55,13 +55,14 @@
                             <i class="fa-regular fa-eye"></i>
                         </button>
                     </div>
+                    <div id="passwordError"></div>
                     @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
                     @enderror
                 </div>
 
                 <!-- Konfirmasi Kata Sandi -->
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label for="inputConfirmPassword" class="form-label">
                         Konfirmasi Kata Sandi <span class="text-danger" id="confirmRequiredMark">*</span>
                     </label>
@@ -78,8 +79,9 @@
                             <i class="fa-regular fa-eye"></i>
                         </button>
                     </div>
+                    <div id="confirmPasswordError"></div>
                     @error('password_confirmation')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
                     @enderror
                 </div>
 
@@ -89,12 +91,26 @@
                     <select class="form-select @error('role') is-invalid @enderror" id="inputRole" name="role"
                         required data-parsley-required-message="Role wajib dipilih.">
                         <option value="">-- Pilih Role --</option>
-                        <option value="Superadmin">Superadmin</option>
-                        <option value="Admin">Admin</option>
+                        <option value="Superadmin" @selected(old('role') == 'Superadmin')>Superadmin</option>
+                        <option value="Admin" @selected(old('role') == 'Admin')>Admin</option>
                     </select>
                     @error('role')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
+                </div>
+
+                <!-- Avatar -->
+                <div class="col-md-6">
+                    <label for="upload" class="form-label">Avatar</label>
+                    <input type="file" class="form-control @error('avatar') is-invalid @enderror" id="upload"
+                        name="avatar" accept="image/*" />
+                    <div class="form-text">Format: JPG, JPEG, PNG, WEBP. Maksimal 1MB.</div>
+                    @error('avatar')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
+                    <img id="preview" src="{{ asset('img/noprofil.png') }}" alt="Preview Avatar"
+                        class="rounded w-50  border mt-2" />
+
                 </div>
 
             </div>
@@ -117,5 +133,31 @@
     @endpush
 
     @push('scripts')
+        <script>
+            $(function() {
+                $('.password-toggle-btn').on('mousedown', function(e) {
+                    e.preventDefault();
+                });
+
+                $('.password-toggle-btn').on('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const targetId = $(this).data('toggle-password');
+                    const input = $('#' + targetId);
+                    const icon = $(this).find('i');
+
+                    if (input.attr('type') === 'password') {
+                        input.attr('type', 'text');
+                        icon.removeClass('fa-eye').addClass('fa-eye-slash');
+                        $(this).attr('title', 'Sembunyikan kata sandi');
+                    } else {
+                        input.attr('type', 'password');
+                        icon.removeClass('fa-eye-slash').addClass('fa-eye');
+                        $(this).attr('title', 'Tampilkan kata sandi');
+                    }
+                });
+            });
+        </script>
     @endpush
 </x-app>

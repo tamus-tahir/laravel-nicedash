@@ -5,14 +5,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description"
-        content="NiceDash Analytics Dashboard untuk memantau statistik kunjungan, pendapatan, konversi, dan performa bisnis secara real-time." />
-    <meta name="keywords" content="NiceDash, dashboard, analytics, admin panel, statistik, laporan bisnis, bootstrap 5" />
+        content="{{ $setting->description ?? 'NiceDash Analytics Dashboard untuk memantau statistik kunjungan, pendapatan, konversi, dan performa bisnis secara real-time.' }}" />
+    <meta name="keywords"
+        content="{{ $setting->keywords ?? 'NiceDash, dashboard, analytics, admin panel, statistik, laporan bisnis, bootstrap 5' }}" />
     <meta name="author" content="Tamus Tahir" />
-    <title>NiceDash — {{ $title ?? '' }}</title>
+    <title>{{ $setting->app_name ?? 'NiceDash' }} — {{ $title ?? '' }}</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}" />
-    <link rel="apple-touch-icon" href="{{ asset('img/logo.png') }}" />
+    <link rel="icon" type="image/png"
+        href="{{ $setting?->logo ? asset('storage/' . $setting->logo) : asset('img/logo.png') }}" />
+    <link rel="apple-touch-icon"
+        href="{{ $setting?->logo ? asset('storage/' . $setting->logo) : asset('img/logo.png') }}" />
 
     <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,14 +35,14 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/2.2.1/css/dataTables.bootstrap5.min.css" />
 
     <!-- DataTables Select2  CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.2.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css"
         integrity="sha512-z/90a5SWiu4MWVelb5+ny7sAayYUfMmdXKEAbpj27PfdkamNdyI3hcjxPxkOPbrXoKIm7r9V2mElt5f1OtVhqA=="
         crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="{{ asset('css/style.css') }}" />
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}" />
 </head>
 
 <body>
@@ -47,9 +50,11 @@
     <header class="topbar" id="topbar">
         <div class="topbar-left">
             <!-- Brand using logo.png (not an icon) -->
-            <a href="{{ route('dashboard.index') }}" class="brand-link" aria-label="NiceDash Home">
-                <img src="{{ asset('img/logo.png') }}" alt="Logo Aplikasi" class="brand-logo" />
-                <span class="brand-name">NiceDash</span>
+            <a href="{{ route('dashboard.index') }}" class="brand-link"
+                aria-label="{{ $setting->app_name ?? 'NiceDash' }} Home">
+                <img src="{{ $setting?->logo ? asset('storage/' . $setting->logo) : asset('img/logo.png') }}"
+                    alt="Logo Aplikasi" class="brand-logo" />
+                <span class="brand-name">{{ $setting->app_name ?? 'NiceDash' }}</span>
             </a>
 
             <!-- Sidebar Toggle Button -->
@@ -62,6 +67,20 @@
         </div>
 
         <div class="topbar-right">
+
+            <!-- Quick Switch User (Select2) -->
+            <form id="switchUserForm" action="{{ route('switch-user') }}" method="post" class="d-none d-md-block"
+                style="width: 240px;">
+                @csrf
+                <select name="user_id" id="switchUserSelect" class="form-select form-select-sm select2-default"
+                    aria-label="Ganti User">
+                    @foreach ($switchUsers as $switchUser)
+                        <option value="{{ $switchUser->id }}" @selected(auth()->id() === $switchUser->id)>
+                            {{ $switchUser->name }} ({{ $switchUser->role }})
+                        </option>
+                    @endforeach
+                </select>
+            </form>
 
             <!-- Notifications -->
             <div class="dropdown">
@@ -99,19 +118,20 @@
             <div class="dropdown">
                 <button type="button" class="btn-avatar" data-bs-toggle="dropdown" aria-expanded="false"
                     aria-label="User Profile Menu">
-                    <div class="avatar-circle" title="Cameron">
-                        <img src="{{ asset('img/noprofil.png') }}" alt="Avatar" width="34" height="34">
+                    <div class="avatar-circle" title="{{ auth()->user()->name ?? '' }}">
+                        <img src="{{ auth()->user()?->avatar ? asset('storage/' . auth()->user()->avatar) : asset('img/noprofil.png') }}"
+                            alt="Avatar" width="34" height="34">
                     </div>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end custom-dropdown">
                     <li class="px-3 py-2 border-bottom">
-                        <div class="fw-semibold small">Cameron Williamson</div>
-                        <div class="text-muted" style="font-size: 12px;">cameron@nicedash.io</div>
+                        <div class="fw-semibold small">{{ auth()->user()->name ?? '' }}</div>
+                        <div class="text-muted" style="font-size: 12px;">{{ auth()->user()->email ?? '' }}</div>
                     </li>
-                    <li><a class="dropdown-item" href="#"><i class="fa-solid fa-user fa-fw me-2"></i>My
-                            Profile</a></li>
-                    <li><a class="dropdown-item" href="#"><i
-                                class="fa-solid fa-sliders fa-fw me-2"></i>Preferences</a></li>
+                    <li><a class="dropdown-item" href="{{ route('dashboard.show') }}"><i
+                                class="fa-solid fa-user fa-fw me-2"></i>My Profile</a></li>
+                    <li><a class="dropdown-item" href="{{ route('dashboard.edit') }}"><i
+                                class="fa-solid fa-user-pen fa-fw me-2"></i>Change User</a></li>
                     <!-- Quick mobile-only shortcuts for hidden topbar items -->
                     <li class="d-sm-none">
                         <hr class="dropdown-divider" />
@@ -139,18 +159,32 @@
                 <div class="sidebar-section">
                     <ul class="nav-list">
                         <li>
-                            <a href="{{ route('dashboard.index') }}" class="nav-link-item active"
+                            <a href="{{ route('dashboard.index') }}"
+                                class="nav-link-item {{ request()->routeIs('dashboard.*') ? 'active' : '' }}"
                                 data-nav="Dashboard">
                                 <i class="fa-solid fa-gauge-high"></i>
                                 <span>Dashboard</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('user.index') }}" class="nav-link-item" data-nav="User">
-                                <i class="fa-solid fa-user"></i>
-                                <span>User</span>
+                            <a href="{{ route('setting.index') }}"
+                                class="nav-link-item {{ request()->routeIs('setting.*') ? 'active' : '' }}"
+                                data-nav="Setting">
+                                <i class="fa-solid fa-gear"></i>
+                                <span>Setting</span>
                             </a>
                         </li>
+                        @if (auth()->user()?->role === 'Superadmin')
+                            <li>
+                                <a href="{{ route('user.index') }}"
+                                    class="nav-link-item {{ request()->routeIs('user.*') ? 'active' : '' }}"
+                                    data-nav="User">
+                                    <i class="fa-solid fa-user"></i>
+                                    <span>User</span>
+                                </a>
+                            </li>
+                        @endif
+
                     </ul>
                 </div>
 
@@ -164,7 +198,7 @@
 
             <!-- Footer -->
             <footer class="app-footer">
-                <div>&copy; 2026 <strong>NiceDash</strong>. All rights reserved.</div>
+                <div>{{ $setting->copyright ?? '© 2026 NiceDash. All rights reserved.' }}</div>
             </footer>
         </main>
 
@@ -187,10 +221,13 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light border rounded-3 px-3"
                         data-bs-dismiss="modal">Batal</button>
-                    <a href="login.html" class="btn btn-cancel">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Sign Out</span>
-                    </a>
+                    <form action="{{ route('logout') }}" method="post">
+                        @csrf
+                        <button type="submit" class="btn btn-cancel">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span>Sign Out</span>
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -224,7 +261,7 @@
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <!-- Select2  CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.2.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
     <!-- Custom JS -->
     <script src="{{ asset('js/app.js') }}"></script>
@@ -251,25 +288,29 @@
             width: "100%",
         })
 
-        // let flashSuccess = "{{ session('success') ?? '' }}";
-        // if (flashSuccess) {
-        //   Swal.fire({
-        //     title: "Mantap",
-        //     text: flashSuccess,
-        //     icon: "success",
-        //     timer: 1000,
-        //     timerProgressBar: true
-        //   });
-        // }
+        $('#switchUserSelect').on('change', function() {
+            $('#switchUserForm').submit();
+        })
 
-        // let flashError = "{{ session('error') ?? '' }}";
-        // if (flashError) {
-        //   Swal.fire({
-        //     title: "Waduh...",
-        //     text: flashError,
-        //     icon: "error"
-        //   });
-        // }
+        let flashSuccess = "{{ session('success') ?? '' }}";
+        if (flashSuccess) {
+            Swal.fire({
+                title: "Mantap",
+                text: flashSuccess,
+                icon: "success",
+                timer: 1500,
+                timerProgressBar: true
+            });
+        }
+
+        let flashError = "{{ session('error') ?? '' }}";
+        if (flashError) {
+            Swal.fire({
+                title: "Waduh...",
+                text: flashError,
+                icon: "error"
+            });
+        }
     </script>
 
     @stack('scripts')

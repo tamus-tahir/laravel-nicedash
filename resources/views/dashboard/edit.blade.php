@@ -40,22 +40,48 @@
                     @enderror
                 </div>
 
-                <!-- Kata Sandi -->
-                <div class="col-md-6">
+                <!-- Kata Sandi Saat Ini -->
+                <div class="col-md-4">
+                    <label for="inputCurrentPassword" class="form-label">
+                        Kata Sandi Saat Ini
+                    </label>
+                    <div class="auth-input-wrap">
+                        <input type="password"
+                            class="form-control pe-5 @error('current_password') is-invalid @enderror"
+                            id="inputCurrentPassword" name="current_password"
+                            placeholder="Wajib jika ubah email/sandi" autocomplete="current-password"
+                            data-parsley-errors-container="#currentPasswordError" />
+                        <button type="button" class="password-toggle-btn"
+                            data-toggle-password="inputCurrentPassword"
+                            aria-label="Tampilkan atau sembunyikan kata sandi saat ini"
+                            title="Tampilkan kata sandi">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-text">Wajib diisi jika mengubah email atau kata sandi.</div>
+                    <div id="currentPasswordError"></div>
+                    @error('current_password')
+                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <!-- Kata Sandi Baru -->
+                <div class="col-md-4">
                     <label for="inputPassword" class="form-label">
-                        Kata Sandi
+                        Kata Sandi Baru
                     </label>
                     <div class="auth-input-wrap">
                         <input type="password" class="form-control pe-5 @error('password') is-invalid @enderror"
                             id="inputPassword" name="password" placeholder="Kosongkan jika tidak diubah"
-                            data-parsley-minlength="6"
-                            data-parsley-minlength-message="Kata sandi minimal 6 karakter."
+                            autocomplete="new-password" data-parsley-minlength="8"
+                            data-parsley-minlength-message="Kata sandi baru minimal 8 karakter."
                             data-parsley-errors-container="#passwordError" />
                         <button type="button" class="password-toggle-btn" data-toggle-password="inputPassword"
                             aria-label="Tampilkan atau sembunyikan kata sandi" title="Tampilkan kata sandi">
                             <i class="fa-regular fa-eye"></i>
                         </button>
                     </div>
+                    <div class="form-text">Minimal 8 karakter, kombinasi huruf dan angka.</div>
                     <div id="passwordError"></div>
                     @error('password')
                         <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -63,7 +89,7 @@
                 </div>
 
                 <!-- Konfirmasi Kata Sandi -->
-                <div class="col-md-6">
+                <div class="col-md-4">
                     <label for="inputConfirmPassword" class="form-label">
                         Konfirmasi Kata Sandi
                     </label>
@@ -71,7 +97,7 @@
                         <input type="password"
                             class="form-control pe-5 @error('password_confirmation') is-invalid @enderror"
                             id="inputConfirmPassword" name="password_confirmation" placeholder="Ulangi kata sandi baru"
-                            data-parsley-equalto="#inputPassword"
+                            autocomplete="new-password" data-parsley-equalto="#inputPassword"
                             data-parsley-equalto-message="Konfirmasi kata sandi tidak cocok."
                             data-parsley-errors-container="#confirmPasswordError" />
                         <button type="button" class="password-toggle-btn" data-toggle-password="inputConfirmPassword"

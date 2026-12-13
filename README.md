@@ -1,58 +1,157 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NiceDash — Laravel Admin Dashboard
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**NiceDash** adalah aplikasi *starter kit* admin dashboard berbasis **Laravel 13** dan **Bootstrap 5.3** dengan antarmuka responsif, manajemen pengguna berbasis role, pengaturan aplikasi dinamis, serta komponen modal global yang siap pakai untuk pengembangan modul CRUD baru.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Autentikasi & Otorisasi Berbasis Role**
+  - Halaman login, logout, dan middleware `role` (`Superadmin`, `Admin`).
+  - *Quick Switch User* di topbar untuk mempermudah pengujian antar-role saat pengembangan.
+- **Dashboard & Statistik**
+  - Kartu ringkasan jumlah pengguna (`Total User`, `Superadmin`, `Admin`).
+  - Grafik distribusi pengguna berdasarkan role menggunakan **Chart.js**.
+- **Profil Pengguna**
+  - Halaman lihat profil (`My Profile`) dan ubah profil (`Change User`) termasuk upload avatar dengan *live preview*.
+  - Verifikasi **Kata Sandi Saat Ini** saat mengubah email/kata sandi, aturan kata sandi minimal 8 karakter (huruf & angka), serta invalidasi sesi perangkat lain.
+- **Manajemen User (Khusus `Superadmin`)**
+  - CRUD lengkap (Create, Read, Edit, Show, Delete) dengan **DataTables**, validasi client-side **Parsley.js**, dan validasi server-side berbahasa Indonesia.
+  - Upload avatar ke `storage/app/public/avatars` dengan pembersihan file lama otomatis.
+- **Pengaturan Aplikasi (`Setting`)**
+  - Pengelolaan nama aplikasi, copyright, keywords, deskripsi, dan logo secara dinamis untuk seluruh layout (`app` & `guest`).
+- **Komponen UI & Aset Lokal**
+  - Modal global `#detailModal` (ukuran dinamis: `sm`, `md`, `lg`, `xl`, `fullscreen`) dan `#deleteModal` di `resources/views/layouts/app.blade.php`.
+  - Notifikasi flash message otomatis menggunakan **SweetAlert2**.
+  - Seluruh library frontend tersimpan lokal di `public/vendor/` (hybrid dengan Google Fonts `Plus Jakarta Sans`).
+- **Keamanan Dasar**
+  - HTTP Security Headers melalui `SecurityHeadersMiddleware` (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, dan `HSTS` pada HTTPS).
+  - Penanganan error aman menggunakan `report($e)` tanpa mengekspos detail exception internal ke pengguna.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Teknologi & Library
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Kategori | Paket / Versi |
+| :--- | :--- |
+| **Backend** | PHP `^8.3`, Laravel `^13.17` |
+| **Frontend UI** | Bootstrap `5.3.3`, Font Awesome `6.7.2`, Google Fonts (`Plus Jakarta Sans`) |
+| **Interaksi & Tabel** | jQuery `3.7.1`, DataTables `2.2.1` (Bootstrap 5), Select2 `4.1.0-rc.0` |
+| **Visualisasi & UX** | Chart.js `4.4.4`, SweetAlert2 `11.26.26`, Parsley.js `2.9.2` |
+| **Testing & Tooling** | Pest `^5.3`, Laravel Pint `^1.27` |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Persyaratan Sistem
 
-## Agentic Development
+- PHP >= 8.3 (dengan ekstensi standar Laravel: `mbstring`, `openssl`, `pdo`, `fileinfo`, dll.)
+- Composer >= 2.x
+- Database: SQLite (default), MySQL/MariaDB, atau PostgreSQL
+- Node.js & NPM (opsional, hanya diperlukan jika ingin menggunakan Vite)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
-```bash
-composer require laravel/boost --dev
+## Instalasi & Menjalankan Aplikasi
 
-php artisan boost:install
+1. **Clone repository & masuk ke direktori proyek**
+   ```bash
+   git clone <url-repository>
+   cd laravel-nicedash
+   ```
+
+2. **Install dependensi Composer**
+   ```bash
+   composer install
+   ```
+
+3. **Salin file environment dan generate application key**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Konfigurasi database di `.env`**  
+   Secara default aplikasi menggunakan SQLite. Jika memakai SQLite, pastikan file database tersedia:
+   ```bash
+   touch database/database.sqlite
+   ```
+   *(Atau ubah `DB_CONNECTION`, `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` sesuai database Anda.)*
+
+5. **Jalankan migrasi & seeder**
+   ```bash
+   php artisan migrate --seed
+   ```
+
+6. **Buat symbolic link storage (untuk avatar & logo)**
+   ```bash
+   php artisan storage:link
+   ```
+
+7. **Jalankan server pengembangan**
+   ```bash
+   php artisan serve
+   ```
+   Akses aplikasi di `http://localhost:8000`.
+
+---
+
+## Akun Bawaan (Seeder)
+
+Setelah menjalankan `php artisan migrate --seed`, akun berikut tersedia untuk login:
+
+| Role | Email | Kata Sandi |
+| :--- | :--- | :--- |
+| **Superadmin** | `superadmin@gmail.com` | `123` |
+| **Admin** | `admin@gmail.com` | `123` |
+
+> **Catatan:** Segera ganti kata sandi bawaan sebelum aplikasi digunakan di lingkungan produksi.
+
+---
+
+## Struktur Direktori Utama
+
+```text
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── AuthController.php        # Login, logout, switch user
+│   │   ├── DashboardController.php   # Dashboard, profil & ubah profil
+│   │   ├── SettingController.php     # Pengaturan aplikasi & logo
+│   │   └── UserController.php        # CRUD User (khusus Superadmin)
+│   └── Middleware/
+│       ├── RoleMiddleware.php        # Pembatasan akses berdasarkan role
+│       └── SecurityHeadersMiddleware.php # HTTP security headers global
+├── Models/
+│   ├── Setting.php
+│   └── User.php
+public/
+├── css/style.css                     # Stylesheet utama NiceDash
+├── js/app.js                         # Sidebar, DataTables auto-init, dll.
+└── vendor/                           # Library CSS/JS & webfonts lokal
+resources/views/
+├── auth/login.blade.php
+├── dashboard/                        # index, show, edit
+├── layouts/                          # app.blade.php, guest.blade.php
+├── setting/index.blade.php
+└── user/                             # index, create, edit, show
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Panduan Membuat Modul CRUD Baru
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Standar penulisan modul CRUD (Controller, validasi, upload file, DataTables, Parsley.js, serta penggunaan `#detailModal` dan `#deleteModal` global) terdokumentasi di [rule.MD](rule.MD).
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Pengujian
 
-## Security Vulnerabilities
+```bash
+php artisan test
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
-## License
+## Lisensi
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Aplikasi ini dirilis di bawah lisensi [MIT](https://opensource.org/licenses/MIT).

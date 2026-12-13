@@ -23,23 +23,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
         rel="stylesheet" />
 
-    <!-- Bootstrap 5.3 CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous" />
+    <!-- Bootstrap 5.3 -->
+    <link rel="stylesheet" href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" />
 
-    <!-- Font Awesome CDN -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="{{ asset('vendor/fontawesome/css/all.min.css') }}" />
 
-    <!-- DataTables Bootstrap 5 CDN -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/2.2.1/css/dataTables.bootstrap5.min.css" />
+    <!-- DataTables Bootstrap 5 -->
+    <link rel="stylesheet" href="{{ asset('vendor/datatables/css/dataTables.bootstrap5.min.css') }}" />
 
-    <!-- DataTables Select2  CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/select2-bootstrap-5-theme/1.3.0/select2-bootstrap-5-theme.min.css"
-        integrity="sha512-z/90a5SWiu4MWVelb5+ny7sAayYUfMmdXKEAbpj27PfdkamNdyI3hcjxPxkOPbrXoKIm7r9V2mElt5f1OtVhqA=="
-        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- Select2 -->
+    <link rel="stylesheet" href="{{ asset('vendor/select2/css/select2.min.css') }}" />
+    <link rel="stylesheet" href="{{ asset('vendor/select2/css/select2-bootstrap-5-theme.min.css') }}" />
 
     <!-- Custom Styles -->
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}" />
@@ -233,35 +228,82 @@
         </div>
     </div>
 
+    <!-- ======================== MODAL DETAIL GLOBAL ======================== -->
+    <div class="modal fade custom-modal" id="detailModal" tabindex="-1" aria-labelledby="detailModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" id="detailModalDialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="detailModalLabel">Detail Data</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body" id="detailContent">
+                    <div class="text-center py-4 text-muted small">
+                        <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                        Memuat data...
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger border rounded-3 px-3"
+                        data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======================== MODAL KONFIRMASI HAPUS GLOBAL ======================== -->
+    <div class="modal fade custom-modal" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-danger" id="deleteModalLabel">Konfirmasi Hapus</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <form id="deleteForm" method="post">
+                    @csrf
+                    @method('DELETE')
+                    <div class="modal-body">
+                        <p class="mb-0 small text-secondary" id="deleteModalMessage">
+                            Apakah Anda yakin ingin menghapus data?
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light border rounded-3 px-3"
+                            data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-cancel">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>Hapus</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     @stack('modals')
 
-    <!-- jQuery CDN (Required for DataTables) -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- jQuery (Required for DataTables) -->
+    <script src="{{ asset('vendor/jquery/jquery-3.7.1.min.js') }}"></script>
 
-    <!-- Bootstrap 5.3 JS Bundle CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous">
-    </script>
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
-    <!-- DataTables + Bootstrap 5 JS CDN -->
-    <script src="https://cdn.datatables.net/2.2.1/js/dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/2.2.1/js/dataTables.bootstrap5.min.js"></script>
+    <!-- DataTables + Bootstrap 5 JS -->
+    <script src="{{ asset('vendor/datatables/js/dataTables.min.js') }}"></script>
+    <script src="{{ asset('vendor/datatables/js/dataTables.bootstrap5.min.js') }}"></script>
 
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <!-- Chart.js -->
+    <script src="{{ asset('vendor/chartjs/chart.umd.min.js') }}"></script>
 
-    <!-- SweetAlert2 CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.26.26/sweetalert2.all.js"
-        integrity="sha512-MWWtEe3XrmhfAS8ilfh+R5rLXRelA50uarLtcYTpGFozeHeHlNV2wGuDQAeoXisXkz30+uzrEnHObEehVX1d2Q=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <!-- SweetAlert2 -->
+    <script src="{{ asset('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
 
-    <!-- Parsley.js CDN -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/parsley.js/2.9.2/parsley.min.js"
-        integrity="sha512-eyHL1atYNycXNXZMDndxrDhNAegH2BDWt1TmkXJPoGf1WLlNYt08CSjkqF5lnCRmdm3IrkHid8s2jOUY4NIZVQ=="
-        crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <!-- Parsley.js -->
+    <script src="{{ asset('vendor/parsley/parsley.min.js') }}"></script>
 
-    <!-- Select2  CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <!-- Select2 -->
+    <script src="{{ asset('vendor/select2/js/select2.min.js') }}"></script>
 
     <!-- Custom JS -->
     <script src="{{ asset('js/app.js') }}"></script>
@@ -292,7 +334,7 @@
             $('#switchUserForm').submit();
         })
 
-        let flashSuccess = "{{ session('success') ?? '' }}";
+        const flashSuccess = @json(session('success'));
         if (flashSuccess) {
             Swal.fire({
                 title: "Mantap",
@@ -303,7 +345,7 @@
             });
         }
 
-        let flashError = "{{ session('error') ?? '' }}";
+        const flashError = @json(session('error'));
         if (flashError) {
             Swal.fire({
                 title: "Waduh...",
@@ -311,6 +353,72 @@
                 icon: "error"
             });
         }
+
+        const detailModalSizeClasses = [
+            'modal-sm',
+            'modal-lg',
+            'modal-xl',
+            'modal-fullscreen',
+            'modal-fullscreen-sm-down',
+            'modal-fullscreen-md-down',
+            'modal-fullscreen-lg-down',
+            'modal-fullscreen-xl-down',
+            'modal-fullscreen-xxl-down',
+        ];
+        let detailModalRequest = null;
+
+        $(document).on('click', '.btn-action-detail', function() {
+            const button = $(this);
+            const url = button.data('url');
+            const title = button.data('title') || 'Detail Data';
+            const size = button.data('size');
+
+            const dialog = $('#detailModalDialog');
+            dialog.removeClass(detailModalSizeClasses.join(' '));
+
+            if (!size) {
+                dialog.addClass('modal-lg');
+            } else if (size !== 'md' && size !== 'default') {
+                const sizeClass = String(size).startsWith('modal-') ? size : `modal-${size}`;
+                dialog.addClass(sizeClass);
+            }
+
+            $('#detailModalLabel').text(title);
+            $('#detailContent').html(
+                '<div class="text-center py-4 text-muted small">' +
+                '<div class="spinner-border spinner-border-sm me-2" role="status"></div>' +
+                'Memuat data...' +
+                '</div>'
+            );
+
+            if (detailModalRequest) {
+                detailModalRequest.abort();
+            }
+
+            detailModalRequest = $.get(url)
+                .done(function(response) {
+                    $('#detailContent').html(response);
+                })
+                .fail(function(xhr, status) {
+                    if (status === 'abort') {
+                        return;
+                    }
+
+                    $('#detailContent').html(
+                        '<div class="alert alert-danger mb-0 small">Gagal memuat detail data.</div>'
+                    );
+                });
+        });
+
+        $(document).on('click', '.btn-action-delete', function() {
+            const button = $(this);
+            const title = button.data('title') || 'Konfirmasi Hapus';
+            const message = button.data('message') || 'Apakah Anda yakin ingin menghapus data?';
+
+            $('#deleteModalLabel').text(title);
+            $('#deleteModalMessage').text(message);
+            $('#deleteForm').attr('action', button.data('url'));
+        });
     </script>
 
     @stack('scripts')

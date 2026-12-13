@@ -60,13 +60,15 @@ class SettingController extends Controller
 
             return redirect()->route('setting.index')->with('success', 'Pengaturan berhasil diperbarui.');
         } catch (Throwable $e) {
+            report($e);
+
             if (is_string($validated['logo'] ?? null)) {
                 Storage::disk('public')->delete($validated['logo']);
             }
 
             return back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan saat menyimpan pengaturan: ' . $e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menyimpan pengaturan. Silakan coba lagi.');
         }
     }
 }

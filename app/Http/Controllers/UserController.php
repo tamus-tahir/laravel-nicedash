@@ -70,13 +70,15 @@ class UserController extends Controller
 
             return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan.');
         } catch (Throwable $e) {
+            report($e);
+
             if (is_string($validated['avatar'] ?? null)) {
                 Storage::disk('public')->delete($validated['avatar']);
             }
 
             return back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan saat menyimpan user: ' . $e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat menyimpan user. Silakan coba lagi.');
         }
     }
 
@@ -149,13 +151,15 @@ class UserController extends Controller
 
             return redirect()->route('user.index')->with('success', 'User berhasil diperbarui.');
         } catch (Throwable $e) {
+            report($e);
+
             if (is_string($validated['avatar'] ?? null)) {
                 Storage::disk('public')->delete($validated['avatar']);
             }
 
             return back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan saat memperbarui user: ' . $e->getMessage());
+                ->with('error', 'Terjadi kesalahan saat memperbarui user. Silakan coba lagi.');
         }
     }
 
@@ -175,7 +179,9 @@ class UserController extends Controller
 
             return redirect()->route('user.index')->with('success', 'User berhasil dihapus.');
         } catch (Throwable $e) {
-            return back()->with('error', 'Terjadi kesalahan saat menghapus user: ' . $e->getMessage());
+            report($e);
+
+            return back()->with('error', 'Terjadi kesalahan saat menghapus user. Silakan coba lagi.');
         }
     }
 }
